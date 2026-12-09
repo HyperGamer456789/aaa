@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Aceita sair comigo?</title>
+    <meta name="claude:search" content="Brutal" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #ffe3ec;
+        --ink: #4a1036;
+        --sim: #e8336d;
+        --sim-ink: #fff;
+        --nao: #ffffff;
+        --nao-ink: #4a1036;
+        --muted: #9b5a7e;
+        box-sizing: border-box;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          color-scheme: dark;
+          --bg: #2a0f22;
+          --ink: #ffd6e6;
+          --sim: #ff5a8f;
+          --sim-ink: #2a0f22;
+          --nao: #3d1832;
+          --nao-ink: #ffd6e6;
+          --muted: #c88aab;
+        }
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --bg: #2a0f22;
+        --ink: #ffd6e6;
+        --sim: #ff5a8f;
+        --sim-ink: #2a0f22;
+        --nao: #3d1832;
+        --nao-ink: #ffd6e6;
+        --muted: #c88aab;
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: inherit;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        overflow: hidden;
+        padding: 1.5rem;
+      }
+      header h1 {
+        font-size: clamp(2.6rem, 11vw, 6rem);
+        font-weight: 700;
+        line-height: 1;
+        margin: 0 0 2.5rem;
+        letter-spacing: -0.02em;
+        transform: rotate(-3deg);
+      }
+      main {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      button {
+        font: 600 1.4rem/1 inherit;
+        font-family: inherit;
+        padding: 0.9rem 2.2rem;
+        border-radius: 999px;
+        cursor: pointer;
+        border: 3px solid var(--ink);
+        box-shadow: 0 5px 0 var(--ink);
+      }
+      button:active {
+        transform: translateY(3px);
+        box-shadow: 0 2px 0 var(--ink);
+      }
+      button:focus-visible {
+        outline: 3px dashed var(--sim);
+        outline-offset: 4px;
+      }
+      #sim {
+        background: var(--sim);
+        color: var(--sim-ink);
+      }
+      #nao {
+        background: var(--nao);
+        color: var(--nao-ink);
+        transition:
+          left 0.25s ease,
+          top 0.25s ease;
+      }
+      #nao.fugindo {
+        position: fixed;
+        z-index: 5;
+      }
+      #resposta {
+        font-size: clamp(1.6rem, 6vw, 2.6rem);
+        font-weight: 600;
+        margin: 0;
+      }
+      #resposta span {
+        display: block;
+        font-size: 4rem;
+        animation: pulo 0.8s ease infinite alternate;
+      }
+      @keyframes pulo {
+        to {
+          transform: translateY(-10px) scale(1.1);
+        }
+      }
+      footer {
+        position: fixed;
+        bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+        left: 0;
+        right: 0;
+        font-size: 0.9rem;
+        color: var(--muted);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #nao {
+          transition: none;
+        }
+        #resposta span {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Aceita namorar comigo?</h1>
+    </header>
+    <main id="botoes">
+      <button id="sim">Sim</button>
+      <button id="nao">Não</button>
+    </main>
+    <footer>&copy; Direitos reservados ao que sobrar pro beta.</footer>
+
+    <script>
+      const nao = document.getElementById("nao");
+      const sim = document.getElementById("sim");
+      const frases = [
+        "Não",
+        "Tem certeza?",
+        "Pensa bem…",
+        "Errou o botão",
+        "Última chance",
+        "Nem vem",
+      ];
+      let tentativas = 0,
+        escala = 1;
+
+      function fugir(e) {
+        e.preventDefault();
+        tentativas++;
+        nao.textContent = frases[tentativas % frases.length];
+        nao.classList.add("fugindo");
+        const margem = 16;
+        const maxX = window.innerWidth - nao.offsetWidth - margem;
+        const maxY = window.innerHeight - nao.offsetHeight - margem;
+        nao.style.left = Math.max(margem, Math.random() * maxX) + "px";
+        nao.style.top = Math.max(margem, Math.random() * maxY) + "px";
+        escala = Math.min(escala + 0.12, 1.8);
+        sim.style.transform = `scale(${escala})`;
+      }
+
+      nao.addEventListener("click", fugir);
+
+      sim.addEventListener("click", () => {
+        document.querySelector("header").remove();
+        document.getElementById("botoes").innerHTML =
+          '<p id="resposta"><span>💘</span>Eu sabia! Te busco às 19h.</p>';
+      });
+    </script>
+  </body>
+</html>
